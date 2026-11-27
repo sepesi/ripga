@@ -126,6 +126,11 @@ function itest()
             strokecolor=:black, # specify the border color
             strokewidth=1,      # specify the dotted line outline
             linestyle = :dot)
+         scatter!(ax2,          # scatter() is for showing the polynomial points
+            P,
+            marker=:circle,
+            markersize=5,
+            color=:black)
 	  end
 
 	  save("./res/Bezier.png", fig)
