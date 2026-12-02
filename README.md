@@ -186,6 +186,15 @@ e0      #2: ideal point (the point at infinity)
 e1      #3: Euclidean point at origin (x=0)
 e01     #4: pseudoscalar (the entire 1D space and the translation bivector)
 ```
+To generate the 1D PGA basis manually, it is helpful to list all the binary numbers with two bits (one bit for the Euclidean dimension and
+one bit for the ideal dimension) where each set bit in the binary number denotes the presence of the corresponding basis vector. The binary
+number 00 has no set bits and therefore represents a scalar.
+```
+00 # scalar
+01 # e0
+10 # e1
+11 # e01
+```
 In 1D PGA, there are a total of four (i.e., $2^{1+1}$) PGA basis elements:
 * 1 grade-0 (i.e., the scalar),
 * 2 grade-1 (i,e., e0, e1), and
@@ -421,6 +430,19 @@ e01     #5: ideal point in y-direction and the y translation bivector
 e20     #6: ideal point in x-direction and the x translation bivector
 e12     #7: Euclidean point at origin and the rotation bivector
 e012    #8: pseudoscalar (the entire 2D space)
+```
+To generate the 2D PGA basis manually, it is helpful to list all the binary numbers with three bits (two bits for the Euclidean dimensions and
+one bit for the ideal dimension) where each set bit in the binary number denotes the presence of the corresponding basis vector. The binary
+number 000 has no set bits and therefore represents a scalar.
+```
+000 # scalar
+001 # e0
+010 # e1
+011 # e01
+100 # e2
+101 # e20
+110 # e12
+111 # e012
 ```
 In 2D PGA, there are a total of eight (i.e., $2^{2+1}$) PGA basis elements:
 * 1 grade-0 (i.e., the scalar),
@@ -707,6 +729,27 @@ e013    #13 ideal point y (i.e., the point at infinity along y-axis)
 e032    #14 ideal point x (i.e., the point at infinity along x-axis)
 e123    #15 Euclidean point at origin (x=0,y=0,z=0)
 e0123   #16 pseudoscalar (the entire 3D space)
+```
+To generate the 3D PGA basis manually, it is helpful to list all the binary numbers with four bits (three bits for the Euclidean dimensions and
+one bit for the ideal dimension) where each set bit in the binary number denotes the presence of the corresponding basis vector. The binary
+number 0000 has no set bits and therefore represents a scalar.
+```
+0000 # scalar
+0001 # e0
+0010 # e1
+0011 # e01
+0100 # e2
+0101 # e02
+0110 # e12
+0111 # e021
+1000 # e3
+1001 # e03
+1010 # e31
+1011 # e013
+1100 # e23
+1101 # e032
+1110 # e123
+1111 # e0123
 ```
 In 3D PGA, there are a total of 16 (i.e., $2^{3+1}$) PGA basis elements:
 * 1 grade-0 (i.e., the scalar),
@@ -1054,7 +1097,43 @@ e1234   #31 Euclidean origin (i.e., coordinate at (0,0,0,0))
 e01234  #32 pseudoscalar (the entire 4D space)
 ```
 </details>
-
+To generate the 4D PGA basis manually, it is helpful to list all the binary numbers with five bits (four bits for the Euclidean dimensions and
+one bit for the ideal dimension) where each set bit in the binary number denotes the presence of the corresponding basis vector. The binary
+number 00000 has no set bits and therefore represents a scalar.
+```
+00000 # scalar
+00001 # e0
+00010 # e1
+00011 # e01
+00100 # e2
+00101 # e02
+00110 # e12
+00111 # e012
+01000 # e3
+01001 # e03
+01010 # e13
+01011 # e013
+01100 # e23
+01101 # e023
+01110 # e123
+01111 # e0123
+10000 # e4
+10001 # e04
+10010 # e14
+10011 # e014
+10100 # e24
+10101 # e024
+10110 # e124
+10111 # e0124
+11000 # e34
+11001 # e034
+11010 # e134
+11011 # e0134
+11100 # e234
+11101 # e0234
+11110 # e1234
+11111 # e01234
+```
 In 4D PGA, there are a total of 32 (i.e., $2^{4+1}$) PGA basis elements:
 *  1 grade-0 (i.e., the scalar),
 *  5 grade-1 (i,e., e0, e1, e2, e3, e4),

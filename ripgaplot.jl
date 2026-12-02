@@ -124,8 +124,8 @@ function itest()
             P,                  # define the coordinates of the points in the closed polygon
             color=:white,       # specify the fill color of the closed polygon
             strokecolor=:black, # specify the border color
-            strokewidth=1,      # specify the dotted line outline
-            linestyle = :dot)
+            strokewidth=1,      # specify the dashed line outline
+            linestyle = :dash)
          scatter!(ax2,          # scatter() is for showing the polynomial points
             P,
             marker=:circle,
