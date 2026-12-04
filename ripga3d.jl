@@ -312,11 +312,11 @@ function utest(nLoop=100,
  axis_z         = Vector{Float32}(undef,nField)
  origin         = Vector{Float32}(undef,nField)
  px             = Vector{Float32}(undef,nField)
- line           = Vector{Float32}(undef,nField)
+ line0          = Vector{Float32}(undef,nField)
  p              = Vector{Float32}(undef,nField)
  rot            = Vector{Float32}(undef,nField)
  rot_point      = Vector{Float32}(undef,nField)
- rot_line       = Vector{Float32}(undef,nField)
+ rot_line0      = Vector{Float32}(undef,nField)
  rot_plane      = Vector{Float32}(undef,nField)
  point_on_plane = Vector{Float32}(undef,nField)
  to             = Vector{Float32}(undef,nField)
@@ -336,11 +336,11 @@ function utest(nLoop=100,
    origin = axis_z ^ e3
   
    px = point(1, 0, 0)
-   line = origin & px
+   line0 = origin & px
    p = plane(2,0,1,-3)
    rot = rotor(pi/2, e1*e2)
    rot_point = rot * px * ~rot
-   rot_line = rot * line * ~rot
+   rot_line0 = rot * line0 * ~rot
    rot_plane = rot * p * ~rot
    point_on_plane = (p | px) * p
    to = torus(0,0, 0.25,e1*e2, 0.6,e1*e3)
@@ -357,11 +357,11 @@ function utest(nLoop=100,
    origin = ga"axis_z ∧ e3"
    
    px = point(1, 0, 0)
-   line = ga"origin ∨ px"
+   line0 = ga"origin ∨ px"
    p = plane(2, 0, 1,-3)
    rot = ga"rotor(pi/2, e1 e2)"
    rot_point = ga"rot px ~rot"
-   rot_line = ga"rot line ~rot"
+   rot_line0 = ga"rot line0 ~rot"
    rot_plane = ga"rot p ~rot"
    point_on_plane = ga"(p⋅px) p"
    to = ga"torus(0,0, 0.25,e1 e2, 0.6,e1 e3)"
@@ -381,8 +381,8 @@ function utest(nLoop=100,
   S[1,2] = toStr(px)             #  2) toStr() or toStr1()
   S[1,3] = "e032 + e123"         #  3) expected string
 
-  S[2,1] = " line           : "
-  S[2,2] = toStr(line)
+  S[2,1] = " line0          : "
+  S[2,2] = toStr(line0)
   S[2,3] = "-e23"
   
   S[3,1] = " plane          : "
@@ -397,8 +397,8 @@ function utest(nLoop=100,
   S[5,2] = toStr(rot_point)
   S[5,3] = "-0.9999999e013 + 0.9999999e123"
   
-  S[6,1] = " rotated line   : "
-  S[6,2] = toStr(rot_line)
+  S[6,1] = " rotated line0  : "
+  S[6,2] = toStr(rot_line0)
   S[6,3] = "0.9999999e31"
   
   S[7,1] = " rotated plane  : "

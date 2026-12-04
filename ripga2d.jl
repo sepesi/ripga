@@ -204,6 +204,14 @@ function toCoord(M::Matrix{Float32},isPointBased::Bool=false)::Matrix{Float32}
  return res # each column of result matrix is a coordinate of a point
 end
 
+# convert line equation coefficients (ax+by+c=0) to PGA expression
+function line(
+ a::Number,
+ b::Number,
+ c::Number)::Vector{Float32}
+ return a*e1 + b*e2 + c*e0
+end
+
 # unit test
 # arguments:
 # - nLoop repeats a section of the PGA calculations for benchmarking
@@ -242,12 +250,12 @@ function utest(nLoop=100,
   P1 = point(1,0)
   P2 = point(0,1)
   P3 = point(1,1)
+  line0 = line(0,1,0)
+  line1 = line(0,1,-1)
 
   if flgMathSyntax == false
    # geometric objects in programming syntax
    (nLoop == 1) && println("  # calculated with programming syntax")
-   line0 = P0 & P1
-   line1 = P2 & P3
    x = line0 ^ line1
    
    tst1 = e0 - 1
@@ -256,8 +264,6 @@ function utest(nLoop=100,
   else # flgMathSyntax == true
    # geometric objects in math syntax
    (nLoop == 1) && println("  # calculated with math syntax")
-   line0 = ga"P0 ∨ P1"
-   line1 = ga"P2 ∨ P3"
    x = ga"line0 ^ line1"
    
    tst1 = e0 - 1
@@ -288,11 +294,11 @@ function utest(nLoop=100,
   
   S[5,1] = " line0        : "
   S[5,2] = toStr(line0)
-  S[5,3] = "-e2"
+  S[5,3] = "e2"
   
   S[6,1] = " line1        : "
   S[6,2] = toStr(line1)
-  S[6,3] = "e0 - e2"
+  S[6,3] = "-e0 + e2"
   
   S[7,1] = " intersection : "
   S[7,2] = toStr(x)
