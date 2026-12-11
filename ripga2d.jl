@@ -60,6 +60,14 @@ function Base.:&(a::Vector{Float32},b::Vector{Float32})::Vector{Float32}
  res[7]=a[7]*b[8]+a[8]*b[7]
  res[8]=a[8]*b[8]
  return res
+end
+function Base.:&(a::Vector{Float32},B::Matrix{Float32})::Matrix{Float32}
+ res = similar(B)
+ nCol = size(B,2)
+ for iCol=1:nCol
+  res[:,iCol] = a & B[:,iCol]
+ end
+ return res
 end # regressive product; vee operator (&, \vee)
 
 # inner product: dot operator (|)
@@ -88,6 +96,14 @@ function Base.:^(a::Vector{Float32},b::Vector{Float32})::Vector{Float32}
  res[7]=a[1]*b[7]+a[7]*b[1]+a[3]*b[4]-a[4]*b[3]
  res[8]=a[1]*b[8]+a[2]*b[7]+a[3]*b[6]+a[4]*b[5]+a[5]*b[4]+a[6]*b[3]+a[7]*b[2]+a[8]*b[1]
  return res
+end
+function Base.:^(a::Vector{Float32},B::Matrix{Float32})::Matrix{Float32}
+ res = similar(B)
+ nCol = size(B,2)
+ for iCol = 1:nCol
+  res[:,iCol] = a ^ B[:,iCol]
+ end
+ return res
 end # outer product; wedge operator (^)
 
 # dual operator (!)
@@ -107,10 +123,6 @@ function conjugate(a::Vector{Float32})::Vector{Float32}
  res = copy(a)
  res[2:7] .*= -1
  return res
-end
-
-function normIdeal(a::Vector{Float32})
- return sqrt(a[2]^2)
 end
 
 # 2D cubic Bezier curves of left footprint
@@ -190,16 +202,16 @@ end
 # convert PGA expression to Euclidean coordinates
 function toCoord(V::Vector{Float32},isPointBased::Bool=false)
  res = Vector{Float32}(undef, 2) # nD = 2
- res[1] = isPointBased ? V[3] : V[6] # e20 element is x component
- res[2] = isPointBased ? V[4] : V[5] # e01 element is y component
+ res[1] = isPointBased ? V[3] : V[6]/V[7] # e20 element is x component
+ res[2] = isPointBased ? V[4] : V[5]/V[7] # e01 element is y component
  return res
 end
 function toCoord(M::Matrix{Float32},isPointBased::Bool=false)::Matrix{Float32}
  nPoint = size(M,2) # M is PGA Matrix, each column is PGA expression of point
  res = Matrix{Float32}(undef, 2, nPoint) # nD = 2
  for iPoint=1:nPoint
-  res[1,iPoint] = isPointBased ? M[3,iPoint] : M[6,iPoint] # e20 element is x component
-  res[2,iPoint] = isPointBased ? M[4,iPoint] : M[5,iPoint] # e01 element is y component
+  res[1,iPoint] = isPointBased ? M[3,iPoint] : M[6,iPoint]/M[7,iPoint] # e20 element is x component
+  res[2,iPoint] = isPointBased ? M[4,iPoint] : M[5,iPoint]/M[7,iPoint] # e01 element is y component
  end
  return res # each column of result matrix is a coordinate of a point
 end
@@ -210,6 +222,15 @@ function line(
  b::Number,
  c::Number)::Vector{Float32}
  return a*e1 + b*e2 + c*e0
+end
+
+# convert PGA expression to line equation coefficients
+function toLineCoef(V::Vector{Float32})
+ res = Vector{Float32}(undef, 3)
+ res[1] = V[3] # a
+ res[2] = V[4] # b
+ res[3] = V[5] # c
+ return res
 end
 
 # unit test

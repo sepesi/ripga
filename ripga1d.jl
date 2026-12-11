@@ -85,10 +85,6 @@ function conjugate(a::Vector{Float32})::Vector{Float32}
  return res
 end
 
-function normIdeal(a::Vector{Float32})
- return sqrt(a[2]^2)
-end
-
 # index to grade lookup table
 #
 # Construction of 1D PGA index to grade lookup table (I2G):

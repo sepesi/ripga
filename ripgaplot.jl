@@ -86,12 +86,19 @@ end # bez2poly()
 # image test
 #
 function itest()
-   fig = Figure(size=(1000,400)); # initialize the Figure (the trailing ; avoids display of blank Figure)
-   ax1 = Axis(fig[1,1],           # specify the display in left column of plots
-      autolimitaspect = 1,        # 1:1 is x:y screen length aspect ratio
+   fig = Figure(size=(1000,800));       # initialize the Figure (the trailing ; avoids display of blank Figure)
+   ax11 = Axis(fig[1,1],                # specify the display in left column of plots
+      autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
 	  title = "footprint from Bezier curves")
-   ax2 = Axis(fig[1,2],           # specify the display in right column of plots
-      autolimitaspect = 1,        # 1:1 is x:y screen length aspect ratio
+   OLIM = Float32[                      # initial limits of outer rectangle
+      0f0 -2f0;  # xy min               # outer limits will change as layout settles
+      10f0 2f0;] # xy max
+   ax21 = Axis(fig[2,1],                # specify the display in left column of plots
+      autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
+      limits = NTuple{4,Float32}(OLIM), # specify plot limits
+	  title = "diagonal lines intersecting rectangle")
+   ax12 = Axis(fig[1,2],                # specify the display in right column of plots
+      autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
 	  title = "infinity symbol from Bezier curves")
 
    # determine dimension of Euclidean space (i.e., not including ideal dimension)
@@ -103,37 +110,110 @@ function itest()
 
    # if 2D Euclidean space
    if nD == 2
+      # plot footprint
       VRP = bez2poly(Footprint200, 16)
       nVRP = length(VRP)
       for iVRP = 1:nVRP
          P = reshape(VRP[iVRP],:,2)'
          # println("polynomial $iVRP> $P")
-         poly!(ax1,             # poly() is for plotting closed polygons
+         poly!(ax11,            # poly() is for plotting closed polygons
             P,                  # define the coordinates of the points in the closed polygon
             color=:black,       # specify the fill color of the closed polygon
             strokecolor=:black, # specify the border color
             strokewidth=1)      # specify the border width
 	  end
 
+      # plot infinity symbol
       VRP = bez2poly(Infinity, 16)
       nVRP = length(VRP)
       for iVRP = 1:nVRP
          P = reshape(VRP[iVRP],:,2)'
          # println("polynomial $iVRP> $P")
-         poly!(ax2,             # poly() is for plotting closed polygons
+         poly!(ax12,            # poly() is for plotting closed polygons
             P,                  # define the coordinates of the points in the closed polygon
             color=:white,       # specify the fill color of the closed polygon
             strokecolor=:black, # specify the border color
             strokewidth=1,      # specify the dashed line outline
-            linestyle = :dash)
-         scatter!(ax2,          # scatter() is for showing the polynomial points
+            linestyle=:dash)
+         scatter!(ax12,         # scatter() is for showing the polynomial points
             P,
             marker=:circle,
             markersize=5,
             color=:black)
 	  end
 
-	  save("./res/Bezier.png", fig)
+      # plot intersection of line with rectangle(s)
+
+      # draw inner rectangle to be intersected
+      PMID = sum(OLIM, dims=1) ./ 2 # rectangle midpoint
+      RR = diff(OLIM, dims=1) ./ 4  # Rectangle Range (x and y)
+	  irect = stack([      # inner rectangle coordinates (columns of point coordinates)
+         [RR[1];RR[2]],    # upper right coordinate x;y
+         [-RR[1];RR[2]],   # upper left coordinate x;y
+         [-RR[1];-RR[2]],  # lower left coordinate x;y
+         [RR[1];-RR[2]],   # lower right coordinate x;y
+         [RR[1];RR[2]]])   # upper right (again)
+      irect .+= PMID'      # offset to middle of outer rectangle
+      lines!(ax21,
+         irect,
+         color=:black,
+         linestyle=:dash)
+      BIR = stack([           # Border lines of Inner Rectangle (columns of lines)
+         line(1,0,-irect[1]), # right
+         line(1,0,-irect[3]), # left
+         line(0,1,-irect[2]), # top
+         line(0,1,-irect[6])])# bottom
+      center = point(PMID[1],PMID[2])
+      corner = BIR[:,1] ^ BIR[:,3]
+      iradius = norm(center & corner) # radius of inner rectangle
+#      println("iradius: $iradius")
+
+      # reestablish outer rectangle limits now that layout has settled
+      OLIM = ax21.finallimits[] # changes depending on layout
+      BOR = stack([             # Border lines of Outer Rectangle (columns of lines)
+         line(1,0,-OLIM.origin[1]-OLIM.widths[1]), # right
+         line(1,0,-OLIM.origin[1]),                # left
+         line(0,1,-OLIM.origin[2]-OLIM.widths[2]), # top
+         line(0,1,-OLIM.origin[2])])               # bottom
+      corner = BOR[:,1] ^ BOR[:,3]
+      oradius = norm(center & corner) # radius of outer rectangle
+#      println("oradius: $oradius")
+
+      # define lines to intersect with inner and outer rectangles
+      L = stack([        # Lines to do intersecting (columns of lines)
+         line(-1,1,1),   # diagonal line 1 that misses inner rectangle
+         line(-1,1,4),   # diagonal line 2 that intersects inner rectangle
+         line(-1,1,14)]) # diagonal line 3 that misses outer rectangle
+      C = [:red;:green;:blue] # Line colors
+
+      # plot intersecting lines
+      nL = size(L, 2)
+      for iL=1:nL
+         PI = L[:,iL]^BOR # Points of Intersection with outer rectangle lines
+         PXY = toCoord(PI)
+         D = norm(center & PI)
+         DCLOSE = D .<= oradius
+         lines!(ax21,
+            PXY[:,vec(DCLOSE)],
+            label = "line $iL",
+            color = C[iL],
+            linewidth = 2)
+         nDCLOSE = sum(DCLOSE)
+         if nDCLOSE > 0
+            PI = L[:,iL]^BIR # Points of Intersection with inner rectangle lines
+            PXY = toCoord(PI)
+            D = norm(center & PI)
+            DCLOSE = D .<= iradius
+            scatter!(ax21, # show intersection points
+               PXY[:,vec(DCLOSE)],
+               marker=:circle,
+               markersize=10,
+               color=:black)
+         end
+      end
+      axislegend(ax21)
+
+      save("./res/ripgaplot.png", fig)
 
    # else if 3D Euclidean space
    elseif nD == 3
