@@ -86,20 +86,25 @@ end # bez2poly()
 # image test
 #
 function itest()
+   # define grid of plots
    fig = Figure(size=(1000,800));       # initialize the Figure (the trailing ; avoids display of blank Figure)
-   ax11 = Axis(fig[1,1],                # specify the display in left column of plots
+   ax11 = Axis(fig[1,1],
       autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
 	  title = "footprint from Bezier curves")
+   ax12 = Axis(fig[1,2],
+      autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
+	  title = "infinity symbol from Bezier curves")
    OLIM = Float32[                      # initial limits of outer rectangle
       0f0 -2f0;  # xy min               # outer limits will change as layout settles
       10f0 2f0;] # xy max
-   ax21 = Axis(fig[2,1],                # specify the display in left column of plots
+   ax21 = Axis(fig[2,1],
       autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
       limits = NTuple{4,Float32}(OLIM), # specify plot limits
 	  title = "diagonal lines intersecting rectangle")
-   ax12 = Axis(fig[1,2],                # specify the display in right column of plots
+   ax22 = Axis(fig[2,2],
       autolimitaspect = 1,              # 1:1 is x:y screen length aspect ratio
-	  title = "infinity symbol from Bezier curves")
+      limits = NTuple{4,Float32}(OLIM), # specify plot limits
+	  title = "vertical lines intersecting rectangle")
 
    # determine dimension of Euclidean space (i.e., not including ideal dimension)
    nD = trailing_zeros(size(basis,1)) - 1 # -1 discounts ideal dimension
@@ -142,7 +147,7 @@ function itest()
             color=:black)
 	  end
 
-      # plot intersection of line with rectangle(s)
+      # plot intersection of lines with rectangle(s)
 
       # draw inner rectangle to be intersected
       PMID = sum(OLIM, dims=1) ./ 2 # rectangle midpoint
@@ -213,6 +218,41 @@ function itest()
       end
       axislegend(ax21)
 
+      # replicate ax21 in ax22
+      lines!(ax22,
+         irect,
+         color=:black,
+         linestyle=:dash)
+      L = stack([        # Lines to do intersecting (columns of lines)
+         line(1,0,-2),   # vertical line 1 that misses inner rectangle
+         line(1,0,-4),   # vertical line 2 that intersects inner rectangle
+         line(1,0,-7.5)])# vertical line 3 that intersects inner rectangle
+      nL = size(L, 2)
+      for iL=1:nL
+         PI = L[:,iL]^BOR # Points of Intersection with outer rectangle lines
+         PXY = toCoord(PI)
+         D = norm(center & PI)
+         DCLOSE = D .<= oradius
+         lines!(ax22,
+            PXY[:,vec(DCLOSE)],
+            label = "line $iL",
+            color = C[iL],
+            linewidth = 2)
+         nDCLOSE = sum(DCLOSE)
+         if nDCLOSE > 0
+            PI = L[:,iL]^BIR # Points of Intersection with inner rectangle lines
+            PXY = toCoord(PI)
+            D = norm(center & PI)
+            DCLOSE = D .<= iradius
+            scatter!(ax22, # show intersection points
+               PXY[:,vec(DCLOSE)],
+               marker=:circle,
+               markersize=10,
+               color=:black)
+         end
+      end
+      axislegend(ax22)
+      
       save("./res/ripgaplot.png", fig)
 
    # else if 3D Euclidean space
