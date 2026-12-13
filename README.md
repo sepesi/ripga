@@ -335,72 +335,6 @@ the row dimension (e.g., reverse([e0 e1],dims=2) == [e1 e0]).
 
 </details>
 
-### 3.1.3 Example of 1D PGA Point Translation
-According to the [Cartan–Dieudonné theorem](https://en.wikipedia.org/wiki/Cartan%E2%80%93Dieudonn%C3%A9_theorem), every
-rigid body transformation is composed of reflections across hyperplanes (i.e., points in 1D, lines in 2D, planes in 3D).
-In 1D, a translation is two reflections across two points, as shown in the following REPL session where 
-* P1 is a point at x=1,
-* P2 is a point at x=6, and
-* the motor composed of those two points separated by a distance of 5 translates a point to the right by 10 (i.e., twice
-  the separation distance between the two points).
-
-```
-julia> P1 = point(1); # Euclidean point x=1
-
-julia> P2 = point(6); # Euclidean point x=6
-
-julia> T = P2*P1; # compose the two reflection Translation (T)
-
-julia> toStr(T) # check Translation motor
-"1 - 5e01"
-
-julia> P0 = point(0); # Euclidean origin (x=0,y=0)
-
-julia> PX = T*P0*~T; # apply Translation motor to P0 at origin; alternative eq is PX = T>>>P0
-
-julia> toCoord(PX) # resulting translated coordinate (shifted P0 twice distance from P1 to P2)
-1-element Vector{Float32}:
- 10.0
-```
-Taking a closer look, the reason that the translation motor in the above REPL session works is because the sandwich
-operation is an [orthogonal transformation](https://en.wikipedia.org/wiki/Orthogonal_transformation) (i.e., the squared
-norm of the 1D PGA object is preserved through translation T). Concretely, the squared norm of P0 is e11 = 1 and so is
-the squared norm of T*P0*~T = 1 because T*P0*~T = (1-5e01)e12(1+5e01) = e12 + 10e20 and (e12 + 10e20)*e12 + 10e20) = 1.
-In other words, the squared norm of the 1D PGA point P0 is preserved through the sandwich operation.
-
-In contrast to that translation using the **plane-based** geometric interpretation of PGA basis elements, an attempt
-to do a similar translation using the **point-based** geometric interpretation does not work:
-```
-julia> P1 = point(1,true); # point-based 1D PGA point at x=1
-
-julia> P2 = point(6,true); # point-based 1D PGA point at x=6
-
-julia> T = P2*P1; # attempt at calculating point-based 1D PGA translation motor
-
-julia> toStr(T)
-"6 - 5e01"
-```
-Recall that the plane-based 1D PGA translation motor was T = 1 - 5e01, which is the exact algebraic form of a 
-[dual number](https://en.wikipedia.org/wiki/Dual_number). In contrast, when using the **point-based** geometric
-Interpretation, the translation motor is T = 6 - 5e01, which is **not** in the algebraic form of a dual number.
-That is a red flag, but let's naively continue with the sandwich operation.
-```
-julia> P0 = point(0,true); # point-based 1D PGA point of Euclidean origin
-
-julia> PX = T*P0*~T; # naive sandwich operation calculating translated point-based 1D PGA point
-
-julia> toStr(PX)
-"36e0"
-```
-That calculated PX is not in the form of a point-based translated point (i.e., PX = e0 + xe1). Therefore, that
-attempt at using a **point-based** geometric interpretation with a 1D PGA translation motor failed. Looking closer
-for the cause of the failure, the squared norm of P0 was preserved through the sandwich operation but only in the
-trivial sense because the squared norm of P0 collapsed to zero (i.e., e00 = 0) and the squared norm of PX also
-collapsed to zero (i.e., PX = 36e0 and PX\*PX = 0).
-
-### 3.1.4 Derivation of 1D PGA Point
-(TODO)
-
 ## <a id="pga-basis-2d"></a>3.2 2D PGA Basis
 To prepare Julia's REPL for 2D PGA, include the files ripgand.jl and ripga2d.jl. To confirm the initialization, print out the basis.
 ```
@@ -611,78 +545,6 @@ julia> M = [1 0 0 0;2 1 0 0;3 2 1 0]
 (For details on how PGA reverse differs from Julia's built-in reverse() function, see Section 3.1.2.)
 
 </details>
-
-### 3.2.3 Example of 2D PGA Point Translation
-According to the [Cartan–Dieudonné theorem](https://en.wikipedia.org/wiki/Cartan%E2%80%93Dieudonn%C3%A9_theorem), every
-rigid body transformation is composed of reflections across hyperplanes (i.e., points in 1D, lines in 2D, planes in 3D).
-In 2D, a translation is two reflections across parallel lines and a rotation is two reflections across intersecting lines,
-as shown in the following REPL where
-* L1 is a vertical line, the y-axis,
-* L2 is another vertical line, 5 to the right of the y-axis, and
-* the motor composed of those two parallel vertical lines separated by a distance of 5 translates a point to the right by 10
-  (i.e., twice the distance between the two parallel lines).
-
-```
-julia> L1 = point(0,0)&point(0,1); # the x=0 hyperplane is the y-axis
-
-julia> toStr(L1) # e1 is y-axis
-"e1"
-
-julia> L2 = point(5,0)&point(5,1); # another vertical line but 5 to the right of L1
-
-julia> toStr(L2) # the join of (5,0) and (5,1) is L1 except shifted right by 5
-"-5e0 + e1"
-
-julia> T = L2*L1; # compose the two reflection Translation motor as geometric product
-
-julia> toStr(T) # check Translation motor
-"1 - 5e01"
-
-julia> P = point(0,0); # Euclidean origin
-
-julia> toStr(P) # the Euclidean origin for 2D PGA is e12
-"e12"
-
-julia> P2 = T*P*~T; # apply Translation motor to P at origin; alternative eq is P2 = T>>>P
-
-julia> toStr(P2) # resulting dual PGA point (xe20+ye01+e12) => Euclidean point (x,y) = (10,0); see cheat sheet
-"10e20 + e12"
-```
-Taking a closer look, the reason that the above translation motor works is because the sandwich
-operation is an [orthogonal transformation](https://en.wikipedia.org/wiki/Orthogonal_transformation) (i.e., the squared
-norm of the 2D PGA object is preserved through translation T). Concretely, the squared norm of P is e1212 = -1 and so is
-the squared norm of T*P0*~T = -1 because T*P*~T = (1 - 5e01)e12(1 - 5e10) = e12 - 5 e1210 - 5e02 + 25e0210 = e12 and
-(T*P*~T)*(T*P*~T) = e1212 = -1. In other words, the squared norm of the 2D PGA point P is preserved through the sandwich
-operation.
-
-In contrast to that translation using the **plane-based** geometric interpretation of PGA basis elements, an attempt
-to make a translation motor using the **point-based** geometric interpretation fails where
-* L1 is still the y-axis but has the 2D **point-based** PGA expression e0^e2 = -e20,
-* L2 is still 5 to right of L1 but has the 2D **point-based** PGA expression e0^e2+5e1^e2 = -e20+5e12, and
-* the attempt to make a translation motor T = L2*L1 fails because L2*L1 = (-e20+5e12)*(-e20) = 5e01 which is not in the
-  correct form (i.e., is not a dual number) to be a translation motor.
-
-Notice how the "meet" operation depends upon the geometric interpretation. In plane-based PGA, the regressive product (i.e.,
-the vee operator) performs the "meet" of two points, but in point-based PGA the outer product (i.e., the wedge operation)
-performs the "meet" of two points.
-```
-julia> L1 = point(0,0,true)^point(0,1,true); # in point-based PGA, the wedge operator does a "meet" of two points
-
-julia> toStr(L1) # note: the vee operator (that joings two points in plane-based PGA) would result in a zero vector
-"-e20"
-
-julia> L2 = point(5,0,true)^point(5,1,true); # another vertical line 5 to the right of L1
-
-julia> toStr(L2) # the "meet" operation is done by the wedge in point-based PGA but a vee in plane-based PGA
-"-e20 + 5e12"
-
-julia> T = L2*L1; # attempt to calculate point-based Translation motor
-
-julia> toStr(T) # not in form of dual number (missing scalar term), so translation will fail
-"5e01"
-```
-### 3.2.4 Derivation of 2D PGA Point
-(TODO)
 
 ## <a id="pga-basis-3d"></a>3.3 3D PGA Basis
 To prepare Julia's REPL for 3D PGA, include the files ripgand.jl and ripga3d.jl. To confirm the initialization, print out the basis.
@@ -975,38 +837,6 @@ julia> M = [1 0 0 0 0; 2 1 0 0 0; 3 2 1 0 0; 4 3 2 1 0]
 (For details on how PGA reverse differs from Julia's built-in reverse() function, see Section 3.1.2.)
 
 </details>
-
-### 3.3.3 Example of 3D PGA Point Translation
-According to the [Cartan–Dieudonné theorem](https://en.wikipedia.org/wiki/Cartan%E2%80%93Dieudonn%C3%A9_theorem), every
-rigid body transformation is composed of reflections across hyperplanes (i.e., points in 1D, lines in 2D, planes in 3D).
-In 3D, a translation is two reflections across parallel planes and a rotation is two reflections across intersecting planes,
-as shown in the following REPL where
-* p1 is the x=0 plane,
-* p2 is the x=5 plane, and
-* the motor composed of those two parallel planes separated by a distance of 5 translates a point at P1=(-1,0,0) to P2=(9,0,0),
-  a translation of 10 (i.e., twice the distance between the two parallel planes).
-```
-julia> p1 = e1; # x = 0 plane
-
-julia> p2 = e1 - 5*e0; # x = 5 plane
-
-julia> T = p2*p1; # Translation motor
-
-julia> P1 = point(-1,0,0); # starting point
-
-julia> P2 = T*P1*~T; # ending point, after translation T
-
-julia> toStr(P2)
-"9e032 + e123"
-
-julia> toCoord(P2)
-3-element Vector{Float32}:
- 9.0
- 0.0
- 0.0
-```
-### 3.3.4 Derivation of 3D PGA Point
-(TODO)
 
 ## <a id="pga-basis-4d"></a>3.4 4D PGA Basis
 To prepare Julia's REPL for 4D PGA, include the files ripgand.jl and ripga4d.jl. To confirm the initialization, print out the basis.
@@ -1352,12 +1182,6 @@ julia> M = [1 0 0 0 0 0; 2 1 0 0 0 0; 3 2 1 0 0 0; 4 3 2 1 0 0; 5 4 3 2 1 0]
 
 </details>
 
-### 3.4.3 Example of 4D PGA Point Translation
-(TODO)
-
-### 3.4.4 Derivation of 4D PGA Point
-(TODO)
-
 # <a id="pga-exp"></a>4. Continuous Motion & The PGA Exponential
 
 In `ripga`, generating smooth, continuous animations and procedural trajectories is as simple as exponentiating a bivector. Because PGA unifies translation and rotation, the exponential map $e^B$ turns any bivector line $B$ into a continuous screw motion (a **Motor**).
@@ -1465,6 +1289,7 @@ Makie generates the following plots of
 * a footprint,
 * an infinity symbol, and
 * lines intersecting a rectangle
+
 with the following REPL instructions:
 ```
 using CairoMakie
