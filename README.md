@@ -26,7 +26,7 @@ Below are applications built with `ripga` and [Makie](https://docs.makie.org/sta
     <td width="50%"><img alt="3D Slicing" title="3D slicing" src="./res/sl.gif" /></td>
   </tr>
   <tr>
-    <td><b><a href="https://enkimute.github.io/ganja.js/examples/coffeeshop.html#pga2d_inverse_kinematics">Real-Time Inverse Kinematics</a></b><br/>Effortless robotic joint chain solving using unified PGA motors — no Jacobian matrix headaches required.</td>
+    <td><b><a href="https://enkimute.github.io/ganja.js/examples/coffeeshop.html#pga2d_inverse_kinematics">Real-Time Inverse Kinematics</a></b><br/>Robot joint chain solution using PGA motors — no Jacobian matrix headaches required.</td>
     <td><b><a href="https://enkimute.github.io/ganja.js/examples/coffeeshop.html#pga3d_slicing">3D CAD Mesh Slicing</a></b><br/>Intersecting arbitrary 3D polyhedra with moving planes using a single regressive/outer product operator.</td>
   </tr>
   <tr>
@@ -1461,9 +1461,19 @@ Infinity = Float32[  # centered 2D cubic Bezier control points of infinity symbo
  0x5    0; # status flags
 ]
 ```
-Makie plots the following scaled version of that Footprint data and that Infinity symbol data.
-
-![Bezier curve images](./res/Bezier.png)
+Makie generates the following plots of
+* a footprint,
+* an infinity symbol, and
+* lines intersecting a rectangle
+with the following REPL instructions:
+```
+using CairoMakie
+include("ripgand.jl")
+include("ripga2d.jl")
+include("ripgaplot.jl")
+itest()
+```
+![image tests](./res/ripgaplot.png)
 (TODO)
 
 
