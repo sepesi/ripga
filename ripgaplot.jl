@@ -83,6 +83,35 @@ function bez2poly(BCP::Matrix{Float32}, nT::Int)
    return VRP
 end # bez2poly()
 
+# line2coord : convert PGA line to end point coordinates
+#
+# arguments:
+#  L: PGA expression of a Line
+#  BL: PGA expressions of four Border Lines (right, left, top, bottom)
+#
+# return value:
+#  Matrix{Float32} coordinates of end points (x in row 1, y in row 2, ...)
+#
+function line2coord(L::Vector{Float32}, BL::Matrix{Float32})::Matrix{Float32}
+
+   # calculate center and radius of Border Lines
+   UR = BL[:,1] ^ BL[:,3]
+   LL = BL[:,2] ^ BL[:,4]
+   UL = BL[:,2] ^ BL[:,3]
+   LR = BL[:,1] ^ BL[:,4]
+   center = (UR & LL) ^ (UL & LR)
+   radius = norm(center & UR)
+
+   # determine intersection points of Line and Border Lines
+   PI = L ^ BL
+   PXY = toCoord(PI)
+
+   # filter out intersection points outside of BL radius
+   D = norm(center & PI)
+   DCLOSE = D .<= radius
+   return PXY[:,vec(DCLOSE)]
+end # line2coord()
+
 # image test
 #
 function itest()
@@ -168,10 +197,6 @@ function itest()
          line(1,0,-irect[3]), # left
          line(0,1,-irect[2]), # top
          line(0,1,-irect[6])])# bottom
-      center = point(PMID[1],PMID[2])
-      corner = BIR[:,1] ^ BIR[:,3]
-      iradius = norm(center & corner) # radius of inner rectangle
-#      println("iradius: $iradius")
 
       # reestablish outer rectangle limits now that layout has settled
       OLIM = ax21.finallimits[] # changes depending on layout
@@ -180,9 +205,6 @@ function itest()
          line(1,0,-OLIM.origin[1]),                # left
          line(0,1,-OLIM.origin[2]-OLIM.widths[2]), # top
          line(0,1,-OLIM.origin[2])])               # bottom
-      corner = BOR[:,1] ^ BOR[:,3]
-      oradius = norm(center & corner) # radius of outer rectangle
-#      println("oradius: $oradius")
 
       # define lines to intersect with inner and outer rectangles
       L = stack([        # Lines to do intersecting (columns of lines)
@@ -194,26 +216,18 @@ function itest()
       # plot intersecting lines
       nL = size(L, 2)
       for iL=1:nL
-         PI = L[:,iL]^BOR # Points of Intersection with outer rectangle lines
-         PXY = toCoord(PI)
-         D = norm(center & PI)
-         DCLOSE = D .<= oradius
+         LEP = line2coord(L[:,iL],BOR) # Line End Points
          lines!(ax21,
-            PXY[:,vec(DCLOSE)],
+            line2coord(L[:,iL],BOR),
             label = "line $iL",
             color = C[iL],
             linewidth = 2)
-         nDCLOSE = sum(DCLOSE)
-         if nDCLOSE > 0
-            PI = L[:,iL]^BIR # Points of Intersection with inner rectangle lines
-            PXY = toCoord(PI)
-            D = norm(center & PI)
-            DCLOSE = D .<= iradius
+         if size(LEP,2) > 0
             scatter!(ax21, # show intersection points
-               PXY[:,vec(DCLOSE)],
-               marker=:circle,
-               markersize=10,
-               color=:black)
+               line2coord(L[:,iL],BIR),
+               marker = :circle,
+               markersize = 10,
+               color = :black)
          end
       end
       axislegend(ax21)
@@ -229,26 +243,18 @@ function itest()
          line(1,0,-7.5)])# vertical line 3 that intersects inner rectangle
       nL = size(L, 2)
       for iL=1:nL
-         PI = L[:,iL]^BOR # Points of Intersection with outer rectangle lines
-         PXY = toCoord(PI)
-         D = norm(center & PI)
-         DCLOSE = D .<= oradius
+         LEP = line2coord(L[:,iL],BOR) # Line End Points
          lines!(ax22,
-            PXY[:,vec(DCLOSE)],
+            line2coord(L[:,iL],BOR),
             label = "line $iL",
             color = C[iL],
             linewidth = 2)
-         nDCLOSE = sum(DCLOSE)
-         if nDCLOSE > 0
-            PI = L[:,iL]^BIR # Points of Intersection with inner rectangle lines
-            PXY = toCoord(PI)
-            D = norm(center & PI)
-            DCLOSE = D .<= iradius
+         if size(LEP,2) > 0
             scatter!(ax22, # show intersection points
-               PXY[:,vec(DCLOSE)],
-               marker=:circle,
-               markersize=10,
-               color=:black)
+               line2coord(L[:,iL],BIR),
+               marker = :circle,
+               markersize = 10,
+               color = :black)
          end
       end
       axislegend(ax22)
