@@ -221,7 +221,7 @@ function itest()
             line2coord(L[:,iL],BOR),
             label = "line $iL",
             color = C[iL],
-            linewidth = 2)
+            linewidth = 3)
          if size(LEP,2) > 0
             scatter!(ax21, # show intersection points
                line2coord(L[:,iL],BIR),
@@ -248,7 +248,7 @@ function itest()
             line2coord(L[:,iL],BOR),
             label = "line $iL",
             color = C[iL],
-            linewidth = 2)
+            linewidth = 3)
          if size(LEP,2) > 0
             scatter!(ax22, # show intersection points
                line2coord(L[:,iL],BIR),

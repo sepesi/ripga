@@ -97,7 +97,7 @@ While [bivector.net](https://bivector.net) offers PGA reference implementations 
 > Julia's style guide generally discourages overloading base operators on standard `Vector` types ("type piracy") to avoid breaking external packages. However, standard Julia does not define bitwise/logical infix operators like `&`, `|`, or `>>>` on `Vector{Float32}`—they don't even compile in base Julia. By claiming these unused operator slots ("type squatting"), `ripga` achieves zero-wrapper performance and seamless compatibility with Makie and linear algebra buffers. *(If you'd like to explore a custom-struct fork for strict package isolation, PRs and comparisons are warmly welcomed!)*
 
 # <a id="hang-of-pga"></a>2. Getting the Hang of PGA
-There are three perspectives that contribute to understanding PGA:
+There are four perspectives that contribute to understanding PGA:
 
 ## 2.1 History
 Reading a description of the historical contributions to the development of PGA by individual mathematicians builds confidence in the
@@ -145,9 +145,9 @@ has an asterisk. The asterisk specifies the geometric interpretation of the PGA 
 * with the asterisk, the geometric interpretation is "plane-based", and
 * without the asterisk the geometric interpretation is "point-based".
 
-For most people familiar with linear algebra, the geometric interpretation is the most confusing of the three perspectives needed to fully appreciate
-PGA. Because plane-based PGA offers several advantages (e.g., universal rotors) over point-based PGA, plane-based PGA is used much more often than
-point-based PGA. If the plane-based/point-based qualifier is missing, it is usually safe to assume the intent was plane-based PGA.
+For most people familiar with linear algebra, PGA's geometric interpretation is counterintuitive. Because plane-based PGA offers several advantages
+(e.g., universal rotors) over point-based PGA, plane-based PGA is used much more often than point-based PGA. If the plane-based/point-based qualifier
+is missing, it is usually safe to assume the intent is plane-based PGA.
 
 In 3D plane-based PGA,
 * a grade-1 PGA basis element (e.g., e1) represents a plane,
@@ -159,7 +159,16 @@ In contrast, in 3D point-based PGA,
 * a grade-2 PGA basis element (e.g., e12) represents a line, and
 * a grade-3 PGA basis element (e.g., e123) represents a plane.
 
-(More on the geometric interpretations in the next section.)
+(There's more about the geometric interpretations in section 3 (PGA Basis).)
+
+## 2.4 Practical Experience
+Learning comes with doing. A good exercise for learning PGA is porting one of your existing linear algebra applications to PGA. Although there
+will be a temptation to keep some of the linear algebra calculations, you should go through the exercise of porting every linear algebra calculation
+in your chosen application to a PGA calculation. Of course, there will be some PGA calculations that you don't yet know how to implement. Instead of
+reverting back to the linear algebra calculation, be determined and learn the currently unknown PGA calculation. A great resource is Google Search's
+AI Overview (i.e., the Hydrogen model in the Gemini 4 family). For example, a prompt to Google Search might be "In plane-based 2D PGA, how to
+calculate the distance between two points?" Incidentally, the Hydrogen model used in Google Search is also trained in writing Julia code with Makie
+calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?"
 
 # <a id="pga-basis"></a>3. PGA Basis
 The ripga library is capable of switching back and forth between the bases for 1D PGA, 2D PGA, 3D PGA, and 4D PGA.
