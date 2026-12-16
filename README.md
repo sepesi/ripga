@@ -167,8 +167,8 @@ will be a temptation to keep some of the linear algebra calculations, you should
 in your chosen application to a PGA calculation. Of course, there will be some PGA calculations that you don't yet know how to implement. Instead of
 reverting back to the linear algebra calculation, be determined and learn the currently unknown PGA calculation. A great resource is Google Search's
 AI Overview (i.e., the Hydrogen model in the Gemini 4 family). For example, a prompt to Google Search might be "In plane-based 2D PGA, how to
-calculate the distance between two points?" Incidentally, the Hydrogen model used in Google Search is also trained in writing Julia code with Makie
-calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?"
+calculate the distance between two points?" Incidentally, the same Hydrogen model used in Google Search is also trained in writing Julia code with
+Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?"
 
 # <a id="pga-basis"></a>3. PGA Basis
 The ripga library is capable of switching back and forth between the bases for 1D PGA, 2D PGA, 3D PGA, and 4D PGA.
