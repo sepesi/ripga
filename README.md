@@ -165,12 +165,29 @@ In contrast, in 3D point-based PGA,
 Learning comes with doing. A good exercise for learning PGA is porting one of your existing linear algebra applications to PGA. Although there
 will be a temptation to keep some of the linear algebra calculations, you should go through the exercise of porting every linear algebra calculation
 in your chosen application to a PGA calculation. Of course, there will be some PGA calculations that you don't yet know how to implement. Instead of
-reverting back to the linear algebra calculation, be determined and learn the currently unknown PGA calculation. A great resource is Google Search's
-AI Overview (i.e., the Hydrogen model in the Gemini 4 family). For example, a prompt to Google Search might be "In plane-based 2D PGA, how to
-calculate the distance between two points?" Incidentally, the same Hydrogen model used in Google Search is also trained in writing Julia code with
-Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?" An
-important part of getting assistance from AI is being able to verify the response. Therefore, get in the habit of using the Julia REPL to quickly verify
-every AI response about a PGA calculation or about a plot.
+reverting back to the linear algebra calculation, be determined and learn the currently unknown PGA calculation.
+
+A great resource is Google Search's AI Overview (i.e., the Hydrogen model in the Gemini 4 family). For example, a prompt to Google Search might be
+"In plane-based 2D PGA, how to calculate the distance between two points?" Incidentally, the same Hydrogen model used in Google Search is also trained
+in writing Julia code with Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green
+line of width 2?" An important part of getting assistance from AI is being able to verify the response. Therefore, get in the habit of using the Julia
+REPL to quickly verify every AI response about a PGA calculation or about a plot. For example, the following REPL session verifies Google Search's
+description of how to calculate the distance between two points.
+
+```
+julia> include("ripgand.jl")
+rtest (generic function with 1 method)
+
+julia> include("ripga2d.jl")
+utest (generic function with 3 methods)
+
+julia> P1 = point(3,0);
+
+julia> P2 = point(5,0);
+
+julia> dist = norm(P1 & P2)
+2.0f0
+```
 
 # <a id="pga-basis"></a>3. PGA Basis
 The ripga library is capable of switching back and forth between the bases for 1D PGA, 2D PGA, 3D PGA, and 4D PGA.
