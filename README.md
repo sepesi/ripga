@@ -168,7 +168,9 @@ in your chosen application to a PGA calculation. Of course, there will be some P
 reverting back to the linear algebra calculation, be determined and learn the currently unknown PGA calculation. A great resource is Google Search's
 AI Overview (i.e., the Hydrogen model in the Gemini 4 family). For example, a prompt to Google Search might be "In plane-based 2D PGA, how to
 calculate the distance between two points?" Incidentally, the same Hydrogen model used in Google Search is also trained in writing Julia code with
-Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?"
+Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green line of width 2?" ab$
+important part of getting assistance from AI is being able to verify the response. Therefore, get in the habit of using the Julia REPL to quickly verify
+every AI response about a PGA calculation or about a plot.
 
 # <a id="pga-basis"></a>3. PGA Basis
 The ripga library is capable of switching back and forth between the bases for 1D PGA, 2D PGA, 3D PGA, and 4D PGA.
