@@ -166,16 +166,17 @@ Learning comes with doing. A good exercise for learning PGA is porting one of yo
 will be a temptation to keep some of the linear algebra calculations, you should go through the exercise of porting every linear algebra calculation
 in your chosen application to a PGA calculation. Of course, there will be some PGA calculations that you don't yet know how to implement. Instead of
 reverting back to the linear algebra calculation, be determined to learn the PGA calculations. At some point when you are familiar with both linear
-algebra and PGA, you can optimally choose which one to use in a particular calculation. However, while you are still getting familiar with PGA, you
-will climb the PGA learning curve fastest by initially abandoning linear algebra in your application port in order to focus on learning PGA.
+algebra and PGA, you can then optimally choose which one to use in a particular calculation. However, while you are still getting familiar with PGA,
+you will climb the PGA learning curve fastest by initially completely abandoning linear algebra in your application port in order to focus on learning
+PGA.
 
 A great resource for porting an existing linear algebra application to PGA is Google Search's AI Overview (i.e., the Hydrogen model in the Gemini 4
 family). For example, a prompt to Google Search might be "In plane-based 2D PGA, how to calculate the distance between two points?" Incidentally, the
 same Hydrogen model used in Google Search is also trained
 in writing Julia code with Makie calls. For example, a Google Search might be "In Julia with Makie, how to 2D plot several points connected by a green
-line of width 2?" An important part of getting assistance from AI is being able to verify the response. Therefore, get in the habit of using the Julia
-REPL to quickly verify every AI response about a PGA calculation or about a plot. For example, the following REPL session verifies Google Search's
-description of how to calculate the distance between two points.
+line of width 2?" Of course, an important part of getting assistance from AI is being able to verify the response. Therefore, get in the habit of using
+the Julia REPL to quickly verify every AI response about a PGA calculation or about a plot. For example, the following REPL session verifies Google
+Search's description of how to calculate the distance between two points.
 
 ```
 julia> include("ripgand.jl")
